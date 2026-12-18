@@ -101,7 +101,7 @@
 
     showScreen('edit');   // layar harus terlihat dulu agar editor bisa mengukur ruangnya
     editor.show(toDrawable(photo), state.corners);
-    if (detection.ok) setHint('Sudut terdeteksi otomatis. Geser titik bila kurang pas.', false);
+    if (detection.ok) setHint('', false);
     else setHint('Dokumen tidak terdeteksi. Geser keempat titik ke sudut dokumen.', true);
   }
 
