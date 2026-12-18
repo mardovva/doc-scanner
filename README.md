@@ -10,10 +10,10 @@ pengolah citra. Foto diproses di browser dan tidak diunggah.
 
 Buka `index.html` di browser (klik dua kali, tanpa server dan tanpa instalasi).
 
-1. **Pilih dokumen dari file**: pilih foto, sudut terdeteksi otomatis, geser titik bila perlu, lalu **Simpan**.
-2. **Foto dokumen dengan kamera**: arahkan ke kertas (sudutnya terdeteksi langsung), ambil foto, atur sudut, lalu **Simpan**.
+1. **Pilih dokumen dari file**: pilih foto, sudut terdeteksi otomatis, geser titik bila perlu, lalu **OK**.
+2. **Foto dokumen dengan kamera**: arahkan ke kertas (sudutnya terdeteksi langsung), ambil foto, atur sudut, lalu **OK**.
 
-**Simpan** mengunduh `hasil-scan.png` dan menampilkan **Detail matematika**.
+**OK** menampilkan hasil scan beserta **Detail matematika**. Tombol **Simpan** di layar itu mengunduh `hasil-scan.png`.
 Kamera butuh `https` atau `localhost`, dan izin dari browser.
 
 ## Struktur

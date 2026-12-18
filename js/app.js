@@ -2,7 +2,7 @@
  * app.js — penghubung antarmuka. Mengatur perpindahan antar layar:
  *
  *   home ─ file ───────────────┐
- *     └─ camera ─ ambil foto ──┴─▶ edit (atur sudut) ─ simpan ─▶ result
+ *     └─ camera ─ ambil foto ──┴─▶ edit (atur sudut) ─ OK ─▶ result ─ Simpan ─▶ unduh PNG
  *
  * Semua perhitungan ada di modul lain: DocDetect (deteksi sudut), Warp (meluruskan),
  * MathPanel (detail matematika). File ini hanya memanggil mereka.
@@ -114,10 +114,10 @@
     return { source: canvas, width: image.width, height: image.height };
   }
 
-  /* ---------- simpan ---------- */
+  /* ---------- hasil ---------- */
 
-  /** Luruskan foto, tampilkan hasil dan detail matematikanya, lalu unduh PNG. */
-  function save() {
+  /** Luruskan foto lalu tampilkan hasil dan detail matematikanya. */
+  function confirmCorners() {
     if (!Geometry.isConvexQuad(state.corners)) {
       setHint('Keempat titik harus membentuk segi empat (sisinya tidak boleh menyilang).', true);
       return;
@@ -142,10 +142,10 @@
 
     showScreen('result');
     window.scrollTo(0, 0);
-    download();
   }
 
-  function download() {
+  /** Unduh hasil sebagai PNG. */
+  function save() {
     $('resultCanvas').toBlob((blob) => {
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -165,8 +165,8 @@
   $('btnCameraBack').addEventListener('click', () => { closeCamera(); showScreen('home'); });
   $('btnShutter').addEventListener('click', takePhoto);
   $('btnEditCancel').addEventListener('click', () => showScreen('home'));
+  $('btnConfirm').addEventListener('click', confirmCorners);
   $('btnSave').addEventListener('click', save);
-  $('btnDownload').addEventListener('click', download);
   $('btnAgain').addEventListener('click', () => showScreen('home'));
 
   window.addEventListener('resize', () => { editor.refit(); camera.fit(); });
