@@ -3,6 +3,9 @@
  *
  * Titik disimpan dalam koordinat FOTO ({ x, y } dalam piksel foto). Untuk digambar atau
  * disentuh, koordinatnya diubah dari/ke koordinat LAYAR:  layar = foto · scale + PADDING.
+ *
+ * Saat sebuah titik digeser, muncul lingkaran pembesar (loupe) di atas jari agar bagian
+ * foto yang tertutup jari tetap terlihat.
  */
 (function (root) {
   'use strict';
@@ -12,6 +15,9 @@
   const PADDING = HANDLE_RADIUS + 4;   // ruang di tepi kanvas agar titik di tepi foto tidak terpotong
   const ACCENT_COLOR = '#2b59c3';
   const QUAD_FILL_COLOR = 'rgba(43, 89, 195, .16)';
+  const LOUPE_RADIUS = 60;      // jari-jari lingkaran pembesar (px layar)
+  const LOUPE_ZOOM = 3;         // pembesaran relatif terhadap tampilan foto saat ini
+  const LOUPE_GAP = 36;         // jarak tepi bawah loupe ke titik yang digeser
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -26,6 +32,7 @@
     let photo = null;     // { source: gambar yang bisa digambar, width, height }
     let corners = [];     // 4 titik koordinat foto; DIUBAH LANGSUNG saat digeser
     let scale = 1;        // piksel layar per piksel foto
+    let cssWidth = 0, cssHeight = 0;   // ukuran kanvas di layar (px)
     let draggedIndex = -1;
 
     /* ---------- menggambar ---------- */
@@ -36,8 +43,8 @@
       const availableHeight = stage.clientHeight - 2 * PADDING;
       scale = Math.min(availableWidth / photo.width, availableHeight / photo.height);
 
-      const cssWidth = Math.round(photo.width * scale) + 2 * PADDING;
-      const cssHeight = Math.round(photo.height * scale) + 2 * PADDING;
+      cssWidth = Math.round(photo.width * scale) + 2 * PADDING;
+      cssHeight = Math.round(photo.height * scale) + 2 * PADDING;
       const pixelRatio = window.devicePixelRatio || 1;
       canvas.width = Math.round(cssWidth * pixelRatio);
       canvas.height = Math.round(cssHeight * pixelRatio);
@@ -70,12 +77,63 @@
       context.stroke();
     }
 
+    /** Garis tepi segi empat pada koordinat FOTO (dipakai di dalam loupe yang sudah diskalakan). */
+    function drawQuadInPhotoCoordinates(lineWidth) {
+      context.beginPath();
+      corners.forEach((p, i) => (i === 0 ? context.moveTo(p.x, p.y) : context.lineTo(p.x, p.y)));
+      context.closePath();
+      context.lineWidth = lineWidth;
+      context.strokeStyle = ACCENT_COLOR;
+      context.stroke();
+    }
+
+    /** Pusat loupe: di atas titik yang digeser; bila tidak muat di atas, dipindah ke bawahnya. */
+    function loupeCenterFor(handle) {
+      const offset = LOUPE_RADIUS + LOUPE_GAP;
+      const y = handle.y - offset - LOUPE_RADIUS >= 0 ? handle.y - offset : handle.y + offset;
+      const x = clamp(handle.x, LOUPE_RADIUS, Math.max(LOUPE_RADIUS, cssWidth - LOUPE_RADIUS));
+      return { x, y };
+    }
+
+    /** Lingkaran berisi foto yang diperbesar di sekitar titik yang sedang digeser. */
+    function drawLoupe() {
+      const corner = corners[draggedIndex];
+      const center = loupeCenterFor(toScreen(corner));
+      const zoom = scale * LOUPE_ZOOM;   // piksel layar per piksel foto di dalam loupe
+
+      context.save();
+      context.beginPath();
+      context.arc(center.x, center.y, LOUPE_RADIUS, 0, Math.PI * 2);
+      context.clip();
+      context.fillStyle = '#222';
+      context.fillRect(center.x - LOUPE_RADIUS, center.y - LOUPE_RADIUS, 2 * LOUPE_RADIUS, 2 * LOUPE_RADIUS);
+      context.translate(center.x, center.y);
+      context.scale(zoom, zoom);
+      context.translate(-corner.x, -corner.y);
+      context.drawImage(photo.source, 0, 0);
+      drawQuadInPhotoCoordinates(2.5 / zoom);
+      context.restore();
+
+      // Cincin di tengah menandai posisi titik; bingkai di tepi loupe.
+      context.lineWidth = 2;
+      context.strokeStyle = ACCENT_COLOR;
+      context.beginPath();
+      context.arc(center.x, center.y, 6, 0, Math.PI * 2);
+      context.stroke();
+      context.lineWidth = 3;
+      context.strokeStyle = '#fff';
+      context.beginPath();
+      context.arc(center.x, center.y, LOUPE_RADIUS, 0, Math.PI * 2);
+      context.stroke();
+    }
+
     function draw() {
       fitCanvasToStage();
       context.drawImage(photo.source, PADDING, PADDING, photo.width * scale, photo.height * scale);
       const screenPoints = corners.map(toScreen);
       drawQuad(screenPoints);
       screenPoints.forEach(drawHandle);
+      if (draggedIndex >= 0) drawLoupe();
     }
 
     /* ---------- menggeser titik ---------- */
@@ -112,6 +170,7 @@
       if (draggedIndex < 0) return;
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
+      draw();   // munculkan loupe
     });
 
     canvas.addEventListener('pointermove', (event) => {
@@ -120,7 +179,11 @@
       draw();
     });
 
-    function endDrag() { draggedIndex = -1; }
+    function endDrag() {
+      if (draggedIndex < 0) return;
+      draggedIndex = -1;
+      draw();   // sembunyikan loupe
+    }
     canvas.addEventListener('pointerup', endDrag);
     canvas.addEventListener('pointercancel', endDrag);
 

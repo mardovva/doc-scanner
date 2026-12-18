@@ -32,8 +32,7 @@ body {
 .screen.dark { background: #000; color: #fff; }
 .screen.scroll { height: auto; min-height: 100dvh; max-width: 960px; margin: 0 auto; }
 
-h1 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
-.subtitle { margin: 0 0 20px; color: var(--muted); }
+h1 { margin: 0 0 24px; font-size: 28px; letter-spacing: -.02em; }
 .screen-title { margin: 0; font-size: 18px; }
 
 /* ---------- tombol ---------- */
