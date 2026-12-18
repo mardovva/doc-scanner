@@ -129,17 +129,16 @@
    * Deteksi 4 sudut dokumen.
    *
    * @param image    RgbaImage
-   * @param options  { workingSize, thresholdOffset }  thresholdOffset menggeser ambang
-   *                 Otsu (sensitivitas): nilai positif = hanya piksel yang lebih terang dianggap kertas.
+   * @param options  { workingSize }  sisi terpanjang gambar kerja (px)
    * @returns        { ok: true,  corners, fillRatio, threshold, paperIsBrighter }
    *              atau { ok: false, corners (cadangan), reason, threshold }
    *              corners berurutan: kiri-atas, kanan-atas, kanan-bawah, kiri-bawah.
    */
   function detectDocument(image, options) {
-    const { workingSize = DEFAULT_WORKING_SIZE, thresholdOffset = 0 } = options || {};
+    const { workingSize = DEFAULT_WORKING_SIZE } = options || {};
 
     const { gray, scale } = makeWorkingGray(image, workingSize);
-    const threshold = ImageProc.otsuThreshold(gray) + thresholdOffset;
+    const threshold = ImageProc.otsuThreshold(gray);
 
     // Dua polaritas: kertas lebih terang dari latar (umum) atau lebih gelap.
     const candidates = [true, false]
@@ -153,7 +152,7 @@
       return {
         ok: false,
         corners: fallbackCorners(image.width, image.height),
-        reason: 'Dokumen tidak terpisah jelas dari latar (coba ubah sensitivitas atau geser titik manual).',
+        reason: 'Dokumen tidak terpisah jelas dari latar.',
         threshold,
       };
     }

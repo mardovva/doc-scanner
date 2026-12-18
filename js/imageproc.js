@@ -34,18 +34,6 @@
     return { data: gray, width, height };
   }
 
-  /** GrayImage → RgbaImage (R = G = B, tidak transparan). Nilai di luar 0…255 dipotong otomatis. */
-  function grayToRgba(gray) {
-    const { data, width, height } = gray;
-    const rgba = new Uint8ClampedArray(width * height * 4);
-    for (let i = 0; i < data.length; i++) {
-      const p = i * 4;
-      rgba[p] = rgba[p + 1] = rgba[p + 2] = data[i];
-      rgba[p + 3] = 255;
-    }
-    return { data: rgba, width, height };
-  }
-
   /** Perkecil dengan rata-rata area (box filter) agar tidak terjadi aliasing. */
   function resizeByAreaAverage(gray, newWidth, newHeight) {
     const { data, width, height } = gray;
@@ -301,7 +289,7 @@
   const dilate = (mask, radius) => morph(mask, radius, false);
 
   return {
-    toGray, grayToRgba, resizeByAreaAverage, gaussianBlur, otsuThreshold, thresholdToMask,
+    toGray, resizeByAreaAverage, gaussianBlur, otsuThreshold, thresholdToMask,
     intersectMasks, fillHoles, largestComponent, boundaryPoints, erode, dilate,
   };
 });

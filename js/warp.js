@@ -17,7 +17,6 @@
 
   /** Sisi terpanjang hasil scan (px); lebih besar dari ini diperkecil agar tetap cepat. */
   const MAX_OUTPUT_SIDE = 2400;
-  const A4_ASPECT_RATIO = Math.SQRT2;   // sisi panjang / sisi pendek kertas A4
 
   /**
    * Interpolasi bilinear: warna di titik (x, y) berkoordinat pecahan, dihitung dari
@@ -92,19 +91,12 @@
 
   /**
    * Ukuran hasil dari panjang sisi dokumen di foto (sisi terpanjang dari tiap pasang sisi
-   * berhadapan, agar resolusi tidak turun). mode: 'auto', atau 'a4' untuk memaksa rasio A4.
+   * berhadapan, agar resolusi tidak turun).
    */
-  function outputSize(corners, mode) {
+  function outputSize(corners) {
     const [topLeft, topRight, bottomRight, bottomLeft] = corners;
-    let width = Math.max(Geometry.distance(topLeft, topRight), Geometry.distance(bottomLeft, bottomRight));
-    let height = Math.max(Geometry.distance(topLeft, bottomLeft), Geometry.distance(topRight, bottomRight));
-
-    if (mode === 'a4') {
-      const longSide = Math.max(width, height);
-      const shortSide = longSide / A4_ASPECT_RATIO;
-      if (width >= height) { width = longSide; height = shortSide; }
-      else { height = longSide; width = shortSide; }
-    }
+    const width = Math.max(Geometry.distance(topLeft, topRight), Geometry.distance(bottomLeft, bottomRight));
+    const height = Math.max(Geometry.distance(topLeft, bottomLeft), Geometry.distance(topRight, bottomRight));
 
     const shrink = Math.min(1, MAX_OUTPUT_SIDE / Math.max(width, height, 1));
     return {

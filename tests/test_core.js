@@ -1,7 +1,7 @@
 /*
  * Tes otomatis untuk inti aplikasi (tanpa browser dan tanpa library).
  * Jalankan dari folder project:
- *     node web/tests/test_core.js
+ *     node tests/test_core.js
  */
 const assert = require('assert');
 const LinAlg = require('../js/linalg.js');
@@ -10,8 +10,7 @@ const Geometry = require('../js/geometry.js');
 const ImageProc = require('../js/imageproc.js');
 const DocDetect = require('../js/detect.js');
 const Warp = require('../js/warp.js');
-const Filters = require('../js/filters.js');
-const Sample = require('../js/sample.js');
+const Sample = require('./samplePhoto.js');
 
 /* ---------- alat bantu ---------- */
 
@@ -72,7 +71,7 @@ test('determinan, invers, dan matriks singular', () => {
   assert.throws(() => LinAlg.inverse([[1, 2], [2, 4]]));
 });
 
-test('homografi: 4 titik terpetakan tepat (sama dengan tes Python)', () => {
+test('homografi: 4 titik terpetakan tepat', () => {
   const src = pointsFrom([[50, 80], [350, 40], [380, 300], [20, 280]]);
   const dst = pointsFrom([[0, 0], [400, 0], [400, 300], [0, 300]]);
   const H = Homography.compute(src, dst);
@@ -202,7 +201,7 @@ test('deteksi otomatis: gambar polos -> gagal, ada sudut cadangan', () => {
   assert.strictEqual(detection.corners.length, 4);
 });
 
-/* ---------- warping dan filter ---------- */
+/* ---------- warping ---------- */
 
 test('warp: kertas terekonstruksi dari sudut sebenarnya (korelasi tinggi)', () => {
   const { paper, quad, image } = demo;
@@ -218,18 +217,14 @@ test('warp: kertas terekonstruksi dari sudut sebenarnya (korelasi tinggi)', () =
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) assert(isClose(identity[i][j], i === j ? 1 : 0, 1e-9));
 });
 
-test('warp: ukuran hasil otomatis dan rasio A4', () => {
+test('warp: ukuran hasil dari panjang sisi dokumen', () => {
   const corners = pointsFrom([[0, 0], [300, 0], [300, 400], [0, 400]]);
-  assert.deepStrictEqual(Warp.outputSize(corners, 'auto'), { width: 300, height: 400 });
-
-  const a4 = Warp.outputSize(corners, 'a4');                       // sisi panjang tetap 400
-  assert.strictEqual(a4.height, 400);
-  assert(isClose(a4.height / a4.width, Math.SQRT2, 0.01));
+  assert.deepStrictEqual(Warp.outputSize(corners), { width: 300, height: 400 });
 });
 
 test('end-to-end: deteksi otomatis -> warp -> orientasi benar', () => {
   const detection = DocDetect.detectDocument(demo.image);
-  const { width, height } = Warp.outputSize(detection.corners, 'auto');
+  const { width, height } = Warp.outputSize(detection.corners);
   const warped = Warp.warpPerspective(demo.image, detection.corners, width, height);
 
   const colorAt = (fractionX, fractionY) => {
@@ -245,20 +240,6 @@ test('end-to-end: deteksi otomatis -> warp -> orientasi benar', () => {
   assert(bottomRight[2] > 150 && bottomRight[0] < 110, `kanan-bawah harus biru: ${bottomRight}`);
   assert(bottomLeft[0] > 170 && bottomLeft[2] < 90, `kiri-bawah harus oranye: ${bottomLeft}`);
   assert(Math.abs(width / height - 620 / 877) < 0.08, `rasio ${width}x${height}`);
-});
-
-test('filter: hitam-putih biner dan rotate90 benar', () => {
-  const flat = { data: new Uint8ClampedArray(40 * 30 * 4).fill(200), width: 40, height: 30 };
-  const bw = Filters.blackAndWhite(flat);
-  for (let i = 0; i < bw.data.length; i += 4) assert(bw.data[i] === 0 || bw.data[i] === 255);
-
-  // [[1,2,3],[4,5,6]] diputar 90° searah jarum jam -> [[4,1],[5,2],[6,3]]
-  const values = [1, 2, 3, 4, 5, 6];
-  const image = { data: Uint8ClampedArray.from(values.flatMap((v) => [v, 0, 0, 255])), width: 3, height: 2 };
-  const rotated = Filters.rotate90Clockwise(image);
-  assert.strictEqual(rotated.width, 2);
-  assert.strictEqual(rotated.height, 3);
-  assert.deepStrictEqual(Array.from({ length: 6 }, (_, i) => rotated.data[i * 4]), [4, 1, 5, 2, 6, 3]);
 });
 
 console.log(`\nSemua ${passed} tes lulus.`);
