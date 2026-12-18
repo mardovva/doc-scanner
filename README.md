@@ -1,10 +1,8 @@
 # Document Scanner
 
-Proyek akhir Aljabar Linier (Teknik Informatika, Universitas Padjadjaran).
-Aplikasi web yang meluruskan foto dokumen yang miring. Empat sudut dokumen dideteksi
+Aplikasi web untuk meluruskan foto dokumen yang miring. Empat sudut dokumen dideteksi
 otomatis, lalu foto diluruskan dengan transformasi proyektif (homografi) yang dihitung
-lewat aljabar linier. Semua algoritma ditulis sendiri, tanpa OpenCV, NumPy, atau library
-pengolah citra. Foto diproses di browser dan tidak diunggah.
+lewat aljabar linier.
 
 ## Cara pakai
 
